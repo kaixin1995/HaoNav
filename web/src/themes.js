@@ -1,0 +1,58 @@
+export const THEMES = [
+  {
+    id: 'baisu',
+    name: '白素经典',
+    layout: 'left-side',
+    desc: '经典左侧栏 · 三联横幅时钟天气 · 四列卡片',
+    preview: { bg: '#f1f5f9', side: '#ffffff', card: '#ffffff', accent: '#3b82f6', text: '#1e293b', mode: 'left-side' },
+  },
+  {
+    id: 'dark',
+    name: '暗夜指挥台',
+    layout: 'top-bento',
+    desc: '无侧栏顶栏导航 · 横向分类标签 · Bento 暗夜网格',
+    preview: { bg: '#0b1120', side: '#111a2e', card: '#17223b', accent: '#60a5fa', text: '#e2e8f0', mode: 'top-nav' },
+  },
+  {
+    id: 'aurora',
+    name: '极光浮岛',
+    layout: 'float-island',
+    desc: '悬浮圆角磨砂侧栏 · 流光渐变背景 · 玻璃拟态大卡片',
+    preview: { bg: 'linear-gradient(135deg,#e0e7ff,#f3e8ff,#fce7f3)', side: 'rgba(255,255,255,.78)', card: 'rgba(255,255,255,.78)', accent: '#7c3aed', text: '#1e1b4b', mode: 'island' },
+  },
+  {
+    id: 'sou',
+    name: '极简新标签页',
+    layout: 'zen-tiles',
+    desc: '无侧栏居中大搜索 · 极简状态条 · 方形图标磁贴',
+    preview: { bg: '#fafafa', side: '#fafafa', card: '#ffffff', accent: '#18181b', text: '#18181b', mode: 'tiles' },
+  },
+  {
+    id: 'mint',
+    name: '薄荷杂志流',
+    layout: 'right-rail',
+    desc: '顶部通栏搜索 · 右侧挂件与目录栏 · 左侧双列详情卡',
+    preview: { bg: '#ecfdf5', side: '#ffffff', card: '#ffffff', accent: '#059669', text: '#134e4a', mode: 'right-side' },
+  },
+  {
+    id: 'sunset',
+    name: '暖阳画廊',
+    layout: 'hero-overlap',
+    desc: '全幅暖橘大横幅 · 悬浮跨界挂件 · 横向分类条',
+    preview: { bg: '#fff7ed', side: '#fb923c', card: '#ffffff', accent: '#ea580c', text: '#431407', mode: 'hero' },
+  },
+  {
+    id: 'sakura',
+    name: '樱花浮坞',
+    layout: 'dock-asym',
+    desc: '居中圆角浮坞导航 · 不对称双栏 Hero · 柔粉胶囊卡',
+    preview: { bg: '#fdf2f8', side: '#ffffff', card: '#ffffff', accent: '#db2777', text: '#500724', mode: 'dock' },
+  },
+  {
+    id: 'cyber',
+    name: '赛博终端',
+    layout: 'hud-terminal',
+    desc: '顶部 HUD 遥测状态栏 · 命令行搜索 · 锐角霓虹网格',
+    preview: { bg: '#070812', side: '#0d0f20', card: '#12152b', accent: '#06b6d4', text: '#e0f2fe', mode: 'hud' },
+  },
+]

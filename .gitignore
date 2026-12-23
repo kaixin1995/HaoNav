@@ -1,0 +1,34 @@
+# .NET build & publish outputs
+bin/
+obj/
+publish-*/
+*.user
+*.suo
+*.vs/
+.vs/
+
+# Frontend dependencies
+web/node_modules/
+web/.vite/
+
+# Runtime SQLite databases & backups (NEVER commit personal bookmarks or credentials)
+App_Data/
+*.db
+*.db-shm
+*.db-wal
+*.db3
+*.sqlite
+*.sqlite3
+
+# Original site dumps / local one-off migration scripts & preview screenshots
+reference/
+migrate.mjs
+migrate-spaces.mjs
+preview*.png
+
+# Archives & temporary artifacts
+*.zip
+*.tar.gz
+*.log
+.DS_Store
+Thumbs.db
