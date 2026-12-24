@@ -348,7 +348,7 @@
         </aside>
 
         <!-- 2b. 中央主内容区 -->
-        <main class="bs-main">
+        <main class="bs-main" @contextmenu="onBlankContextMenu($event)">
           <!-- 移动端顶栏（白素/极光，点击标题也可直切空间） -->
           <div v-if="['baisu','aurora'].includes(theme)" class="bs-mobile-bar" @click.stop>
             <button class="bs-mobile-btn" @click="sideOpen = true" aria-label="打开分类">
@@ -557,7 +557,13 @@
           </nav>
 
           <!-- ====== 当前空间分类书签网格 ====== -->
-          <section v-for="c in shownCategories" :id="'cat-' + c.id" :key="c.id" class="hn-cat">
+          <section
+            v-for="c in shownCategories"
+            :id="'cat-' + c.id"
+            :key="c.id"
+            class="hn-cat"
+            @contextmenu.stop="onCatContextMenu($event, c)"
+          >
             <div class="hn-cat-head">
               <h2>
                 <span class="bs-cat-ico">
@@ -573,7 +579,12 @@
             </div>
 
             <div class="hn-grid">
-              <div v-for="l in linksOf(c.id)" :key="l.id" class="hn-card-wrap">
+              <div
+                v-for="l in linksOf(c.id)"
+                :key="l.id"
+                class="hn-card-wrap"
+                @contextmenu.prevent.stop="onCardContextMenu($event, l, c)"
+              >
                 <a
                   :href="l._href"
                   :target="l._multi ? undefined : '_blank'"
@@ -914,6 +925,75 @@
         </div>
       </div>
 
+      <!-- ============ 自定义鼠标右键上下文菜单 ============ -->
+      <div
+        v-if="ctxMenu.show"
+        class="hn-ctx-menu"
+        :style="{ left: ctxMenu.x + 'px', top: ctxMenu.y + 'px' }"
+        @click.stop
+        @contextmenu.prevent
+      >
+        <!-- 卡片右键菜单 -->
+        <template v-if="ctxMenu.type === 'link' && ctxMenu.link">
+          <div class="hn-ctx-header">
+            <span class="hn-ctx-title">{{ ctxMenu.link.title }}</span>
+          </div>
+
+          <button class="hn-ctx-item" @click="ctxVisit(false)">
+            <i class="fa fa-external-link"></i>
+            <span>{{ ctxMenu.link._multi ? `选择线路访问 (${ctxMenu.link.urls.length})` : '访问书签' }}</span>
+          </button>
+          <button v-if="ctxMenu.link._multi" class="hn-ctx-item" @click="ctxVisit(true)">
+            <i class="fa fa-paper-plane-o"></i>
+            <span>直接访问主地址</span>
+          </button>
+          <button class="hn-ctx-item" @click="ctxCopyUrl">
+            <i class="fa fa-copy"></i>
+            <span>复制网址</span>
+          </button>
+
+          <template v-if="loggedIn">
+            <div class="hn-ctx-sep"></div>
+            <button class="hn-ctx-item" @click="ctxAddInCat">
+              <i class="fa fa-plus-circle"></i>
+              <span>在此分类新增书签</span>
+            </button>
+            <button class="hn-ctx-item" @click="ctxEditLink">
+              <i class="fa fa-pencil"></i>
+              <span>编辑书签</span>
+            </button>
+            <button class="hn-ctx-item" @click="ctxToggleTopping">
+              <i class="fa fa-thumb-tack"></i>
+              <span>{{ ctxMenu.link.topping === 1 ? '取消置顶' : '置顶书签' }}</span>
+            </button>
+            <button class="hn-ctx-item" @click="ctxTogglePrivate">
+              <i :class="ctxMenu.link.property === 1 ? 'fa fa-unlock' : 'fa fa-lock'"></i>
+              <span>{{ ctxMenu.link.property === 1 ? '设为公开' : '设为私有' }}</span>
+            </button>
+            <div class="hn-ctx-sep"></div>
+            <button class="hn-ctx-item danger" @click="ctxDeleteLink">
+              <i class="fa fa-trash-o"></i>
+              <span>删除书签</span>
+            </button>
+          </template>
+        </template>
+
+        <!-- 分类区块 / 空白区右键菜单（已登录） -->
+        <template v-else-if="loggedIn">
+          <div class="hn-ctx-header">
+            <span class="hn-ctx-title">{{ ctxMenu.cat ? `分类 · ${ctxMenu.cat.name}` : `空间 · ${currentSpace?.name || '主导航'}` }}</span>
+          </div>
+          <button class="hn-ctx-item" @click="ctxAddInCat">
+            <i class="fa fa-plus-circle"></i>
+            <span>{{ ctxMenu.cat ? `在「${ctxMenu.cat.name}」新增书签` : '新增书签（当前空间）' }}</span>
+          </button>
+          <a href="/admin.html" class="hn-ctx-item" @click="closeCtxMenu">
+            <i class="fa fa-cog"></i>
+            <span>进入管理后台</span>
+          </a>
+        </template>
+      </div>
+
       <!-- 前台登录浮层 -->
       <div v-if="showLogin" class="hn-login-mask" @click.self="showLogin = false">
         <div class="hn-login-box">
@@ -970,6 +1050,7 @@ const copiedIdx = ref(-1)
 const quickLink = ref(null)
 const fetchingMeta = ref(false)
 const savingQuick = ref(false)
+const ctxMenu = reactive({ show: false, x: 0, y: 0, type: 'blank', link: null, cat: null })
 const toastMsg = ref({ text: '', ok: true })
 let toastTimer = null
 const iconFailed = reactive({})
@@ -1084,6 +1165,133 @@ function selectCat(id) {
 function onGlobalClick() {
   if (spaceMenuOpen.value) spaceMenuOpen.value = false
   if (mobileSpaceOpen.value) mobileSpaceOpen.value = false
+  if (ctxMenu.show) ctxMenu.show = false
+}
+
+// ---- 鼠标右键上下文菜单 ----
+function closeCtxMenu() {
+  ctxMenu.show = false
+}
+
+function positionCtxMenu(e, estWidth, estHeight) {
+  const pad = 10
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  ctxMenu.x = Math.max(pad, Math.min(e.clientX, vw - estWidth - pad))
+  ctxMenu.y = Math.max(pad, Math.min(e.clientY, vh - estHeight - pad))
+}
+
+function onCardContextMenu(e, l, c) {
+  ctxMenu.type = 'link'
+  ctxMenu.link = l
+  ctxMenu.cat = c || null
+  const estH = loggedIn.value ? (l._multi ? 338 : 304) : (l._multi ? 148 : 114)
+  positionCtxMenu(e, 210, estH)
+  ctxMenu.show = true
+}
+
+function onCatContextMenu(e, c) {
+  if (!loggedIn.value) return
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName)) return
+  e.preventDefault()
+  ctxMenu.type = 'cat'
+  ctxMenu.link = null
+  ctxMenu.cat = c
+  positionCtxMenu(e, 210, 124)
+  ctxMenu.show = true
+}
+
+function onBlankContextMenu(e) {
+  if (!loggedIn.value) return
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName)) return
+  e.preventDefault()
+  ctxMenu.type = 'blank'
+  ctxMenu.link = null
+  ctxMenu.cat = null
+  positionCtxMenu(e, 210, 124)
+  ctxMenu.show = true
+}
+
+function ctxVisit(forcePrimary) {
+  const l = ctxMenu.link
+  closeCtxMenu()
+  if (!l) return
+  if (!forcePrimary && l._multi) {
+    openRouteModal(l)
+    return
+  }
+  const target = safeHref((l.urls && l.urls.length > 0 ? l.urls[0].url : l.url) || '')
+  if (target && target !== '#') {
+    reportClick(l.id)
+    window.open(target, '_blank', 'noopener,noreferrer')
+  }
+}
+
+async function ctxCopyUrl() {
+  const l = ctxMenu.link
+  closeCtxMenu()
+  if (!l) return
+  const u = (l.urls && l.urls.length > 0 ? l.urls[0].url : l.url) || ''
+  try {
+    await navigator.clipboard.writeText(u)
+    showToast('网址已复制到剪贴板')
+  } catch {
+    showToast('复制失败，请手动复制', false)
+  }
+}
+
+function ctxAddInCat() {
+  const targetFid = ctxMenu.cat?.id || ctxMenu.link?.fid || (selCat.value > 0 ? selCat.value : 0)
+  closeCtxMenu()
+  openQuickModal(null, targetFid)
+}
+
+function ctxEditLink() {
+  const l = ctxMenu.link
+  closeCtxMenu()
+  if (l) openQuickModal(l)
+}
+
+async function ctxToggleTopping() {
+  const l = ctxMenu.link
+  closeCtxMenu()
+  if (!l) return
+  const next = l.topping === 1 ? 0 : 1
+  try {
+    await api.put('/api/admin/links/' + l.id, { ...l, topping: next })
+    const prevCat = selCat.value
+    await loadSpaceData(currentSlug.value)
+    selCat.value = prevCat
+    showToast(next === 1 ? '已置顶该书签' : '已取消置顶')
+  } catch (e) { showToast(e.message || '操作失败', false) }
+}
+
+async function ctxTogglePrivate() {
+  const l = ctxMenu.link
+  closeCtxMenu()
+  if (!l) return
+  const next = l.property === 1 ? 0 : 1
+  try {
+    await api.put('/api/admin/links/' + l.id, { ...l, property: next })
+    const prevCat = selCat.value
+    await loadSpaceData(currentSlug.value)
+    selCat.value = prevCat
+    showToast(next === 1 ? '已设为私有（仅登录可见）' : '已设为公开')
+  } catch (e) { showToast(e.message || '操作失败', false) }
+}
+
+async function ctxDeleteLink() {
+  const l = ctxMenu.link
+  closeCtxMenu()
+  if (!l) return
+  if (!confirm(`确定删除书签「${l.title}」（含全部备用地址）？`)) return
+  try {
+    await api.del('/api/admin/links/' + l.id)
+    const prevCat = selCat.value
+    await loadSpaceData(currentSlug.value)
+    selCat.value = prevCat
+    showToast(`已删除「${l.title}」`)
+  } catch (e) { showToast(e.message || '删除失败', false) }
 }
 
 function onCardClick(e, l) {
@@ -1117,7 +1325,7 @@ async function copyRouteUrl(url, idx) {
   }
 }
 
-function openQuickModal(l = null) {
+function openQuickModal(l = null, presetFid = 0) {
   if (l) {
     quickLink.value = {
       ...l,
@@ -1125,7 +1333,7 @@ function openQuickModal(l = null) {
       urls: (l.urls && l.urls.length ? l.urls : [{ url: l.url, label: '主地址', weight: 0, primary: true }]).map((u) => ({ ...u })),
     }
   } else {
-    const defaultFid = selCat.value > 0 ? selCat.value : (orderedCategories.value[0]?.id || 0)
+    const defaultFid = presetFid || (selCat.value > 0 ? selCat.value : (orderedCategories.value[0]?.id || 0))
     quickLink.value = {
       id: 0,
       space_id: currentSpace.value?.id || 1,
@@ -1443,6 +1651,7 @@ function onKeydown(e) {
     sideOpen.value = false
     spaceMenuOpen.value = false
     mobileSpaceOpen.value = false
+    ctxMenu.show = false
   }
 }
 
@@ -1451,9 +1660,14 @@ function onPopstate() {
   loadSpaceData(currentSlug.value)
 }
 
+function onWindowScroll() {
+  if (ctxMenu.show) ctxMenu.show = false
+}
+
 onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('popstate', onPopstate)
+  window.addEventListener('scroll', onWindowScroll, { passive: true })
   currentSlug.value = parseSlugFromUrl()
   try {
     const auth = await probeAdmin()
@@ -1481,5 +1695,6 @@ onUnmounted(() => {
   if (toastTimer) clearTimeout(toastTimer)
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('popstate', onPopstate)
+  window.removeEventListener('scroll', onWindowScroll)
 })
 </script>
