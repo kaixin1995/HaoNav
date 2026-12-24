@@ -599,6 +599,7 @@
                     <img
                       v-if="l._icon"
                       :src="l._icon"
+                      :data-ikey="l._ikey"
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -612,7 +613,7 @@
                     <div class="hn-card-name">
                       <span class="hn-card-title">{{ l.title }}</span>
                       <em v-if="l.topping === 1" title="置顶">顶</em>
-                      <em v-if="l.property === 1" class="em-private" title="私有，登录可见">私</em>
+                      <span v-if="l.property === 1" class="hn-private-star" title="私有书签（仅登录可见）">*</span>
                     </div>
                     <div class="hn-card-desc" :title="l.description || l.url">{{ l._desc }}</div>
                     <div v-if="theme === 'mint'" class="mint-card-host">
@@ -659,6 +660,7 @@
                     <img
                       v-if="iconOf(h)"
                       :src="iconOf(h)"
+                      :data-ikey="iconCacheKey(h)"
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -750,6 +752,7 @@
               <img
                 v-if="iconOf(routeModalLink)"
                 :src="iconOf(routeModalLink)"
+                :data-ikey="iconCacheKey(routeModalLink)"
                 alt=""
                 referrerpolicy="no-referrer"
                 class="hn-card-img"
@@ -761,7 +764,7 @@
               <h3>
                 {{ routeModalLink.title }}
                 <em v-if="routeModalLink.topping === 1" class="hn-badge-sm">顶</em>
-                <em v-if="routeModalLink.property === 1" class="hn-badge-sm em-private">私</em>
+                <span v-if="routeModalLink.property === 1" class="hn-private-star" title="私有书签（仅登录可见）">*</span>
               </h3>
               <p>{{ routeModalLink.description || `共 ${routeModalLink.urls.length} 个可用访问线路，请自由选择打开` }}</p>
             </div>
@@ -1003,7 +1006,7 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 import { api, setToken, getToken, probeAdmin } from './api.js'
-import { resolveFaviconUrl, monogramText, monogramStyle, isIntranetUrl } from './icons.js'
+import { resolveFaviconUrl, iconCacheKey, markIconMiss, monogramText, monogramStyle, isIntranetUrl } from './icons.js'
 import ClockWidget from './ClockWidget.vue'
 
 const booted = ref(false)
@@ -1420,10 +1423,11 @@ async function deleteQuickLink() {
   }
 }
 
-// 纯原生 DOM 控制图标显示与移除，完全绕过 Vue 响应式更新，彻底消除滚动懒加载时的全页 VNode Diff 风暴
+// 纯原生 DOM 控制图标显示与移除，失败域名写入本地 7 天负缓存，零 Vue 重渲染
 function onDomIconLoad(e) {
   const img = e.target
   if (!img || img.naturalWidth <= 1 || img.naturalHeight <= 1) {
+    if (img?.dataset?.ikey) markIconMiss(img.dataset.ikey)
     img?.remove()
   } else {
     img.classList.add('loaded')
@@ -1431,7 +1435,9 @@ function onDomIconLoad(e) {
 }
 
 function onDomIconError(e) {
-  e.target?.remove()
+  const img = e.target
+  if (img?.dataset?.ikey) markIconMiss(img.dataset.ikey)
+  img?.remove()
 }
 
 function estimateCatHeight(cid) {
@@ -1507,9 +1513,8 @@ const catTree = computed(() =>
       children: categories.value.filter((c) => c.fid === p.id),
     })))
 
-// 一次性预计算每条书签的展示模型（图标/文字徽标/配色/搜索串/安全地址），杜绝渲染期间重复计算
+// 一次性预计算每条书签的展示模型（同源缓存图标/文字徽标/配色/搜索串/安全地址）
 const preparedLinks = computed(() => {
-  const iconApi = site.value.icon_api
   return links.value.map((l) => {
     const multi = !!(l.urls && l.urls.length > 1)
     const primary = (l.urls && l.urls.length > 0 ? l.urls[0].url : l.url) || ''
@@ -1520,7 +1525,8 @@ const preparedLinks = computed(() => {
       _href: multi ? '#routes' : safeHref(primary),
       _host: host,
       _desc: l.description || host,
-      _icon: resolveFaviconUrl(l, iconApi),
+      _ikey: iconCacheKey(l),
+      _icon: resolveFaviconUrl(l),
       _monoText: monogramText(l.title, l.url),
       _monoStyle: monogramStyle(l.title, l.url),
       _search: `${l.title} ${l.url} ${l.description || ''}`.toLowerCase(),
@@ -1613,7 +1619,7 @@ function spIcon(sp) {
 }
 
 function iconOf(l) {
-  return resolveFaviconUrl(l, site.value.icon_api)
+  return resolveFaviconUrl(l)
 }
 
 function reportClick(id) {

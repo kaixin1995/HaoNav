@@ -903,7 +903,7 @@ function catIcon(c) {
   return v
 }
 function iconOf(l) {
-  return resolveFaviconUrl(l, site.value.icon_api)
+  return resolveFaviconUrl(l)
 }
 
 async function fetchAdminMeta() {

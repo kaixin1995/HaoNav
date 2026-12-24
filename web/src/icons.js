@@ -1,7 +1,10 @@
-// 智能图标与名称徽标生成工具：
-// 1. 内网/回环/私网 IP 直接跳过外部 favicon 接口，零浪费请求
-// 2. 自动为 favicon.im 附加 throw-error-on-404=true，彻底告别灰色默认 "f" 占位图
-// 3. 任何无法获取图标的书签，均按名称稳定生成高颜值彩色渐变文字徽标
+// 智能图标与名称徽标生成工具（同源服务端磁盘缓存 + 浏览器 localStorage 负缓存）：
+// 1. 内网/回环/私网 IP 直接跳过外部与接口请求，0ms 生成彩色名称徽标
+// 2. 公网域名统一走同源缓存代理 /api/icon/{host}（服务端持久化 30 天，浏览器强缓存 7 天）
+// 3. 任何获取不到的图标，浏览器自动写入 7 天 localStorage 负缓存，二次访问 0 请求直接显示名称徽标
+
+const MISS_KEY = 'haonav_icon_miss_v1'
+const MISS_TTL_MS = 7 * 24 * 3600 * 1000
 
 const GRADIENTS = [
   'linear-gradient(135deg, #3b82f6, #2563eb)', // 经典蓝
@@ -18,17 +21,59 @@ const GRADIENTS = [
   'linear-gradient(135deg, #0ea5e9, #2563eb)', // 蔚海蓝
 ]
 
+// 懒加载内存 + localStorage 失败缓存（防重复请求 204/404 图标）
+let missMap = null
+let saveTimer = null
+
+function loadMissMap() {
+  if (missMap) return missMap
+  missMap = Object.create(null)
+  try {
+    const raw = localStorage.getItem(MISS_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      const now = Date.now()
+      for (const [k, exp] of Object.entries(parsed)) {
+        if (typeof exp === 'number' && exp > now) missMap[k] = exp
+      }
+    }
+  } catch {}
+  return missMap
+}
+
+export function markIconMiss(key) {
+  if (!key) return
+  const map = loadMissMap()
+  map[key] = Date.now() + MISS_TTL_MS
+  if (saveTimer) clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => {
+    try {
+      const keys = Object.keys(map)
+      if (keys.length > 600) {
+        // 超限时裁剪最早的条目
+        keys.slice(0, keys.length - 500).forEach((k) => delete map[k])
+      }
+      localStorage.setItem(MISS_KEY, JSON.stringify(map))
+    } catch {}
+  }, 500)
+}
+
+function isIconMissed(key) {
+  if (!key) return false
+  const exp = loadMissMap()[key]
+  return typeof exp === 'number' && exp > Date.now()
+}
+
 export function extractHost(url) {
   try { return new URL(url).hostname.toLowerCase() } catch { return '' }
 }
 
-/** 判断是否为内网 / 本机 / 私有地址（外部 favicon 服务绝对无法访问） */
+/** 判断是否为内网 / 本机 / 私有地址 */
 export function isIntranetHost(host) {
   if (!host) return true
   const h = host.replace(/^\[|\]$/g, '').toLowerCase()
   if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.lan') || h.endsWith('.internal') || h.endsWith('.home')) return true
   if (h.includes(':')) {
-    // IPv6 loopback / unique local / link-local
     return h === '::1' || h.startsWith('fc') || h.startsWith('fd') || h.startsWith('fe80')
   }
   const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
@@ -38,7 +83,7 @@ export function isIntranetHost(host) {
     if (a === 192 && b === 168) return true
     if (a === 172 && b >= 16 && b <= 31) return true
     if (a === 169 && b === 254) return true
-    if (a === 100 && b >= 64 && b <= 127) return true // Tailscale / CGNAT
+    if (a === 100 && b >= 64 && b <= 127) return true
     return false
   }
   return !h.includes('.')
@@ -48,29 +93,30 @@ export function isIntranetUrl(url) {
   return isIntranetHost(extractHost(url))
 }
 
-/** 解析最终尝试加载的图片地址；返回空字符串表示直接使用文字徽标 */
-export function resolveFaviconUrl(link, iconApiTemplate) {
+/** 获取图标的缓存键（用于记录失败负缓存） */
+export function iconCacheKey(link) {
+  if (link.iconurl && link.iconurl.trim()) return 'u:' + link.iconurl.trim()
+  const host = extractHost(link.url)
+  return host ? 'h:' + host : ''
+}
+
+/** 解析最终图片地址：公网走同源服务端持久化缓存 /api/icon/{host}；内网或已知失败返回空串直接显示文字徽标 */
+export function resolveFaviconUrl(link) {
+  const key = iconCacheKey(link)
+  if (key && isIconMissed(key)) return ''
   if (link.iconurl && link.iconurl.trim()) return link.iconurl.trim()
   const host = extractHost(link.url)
   if (!host || isIntranetHost(host)) return ''
-  let tpl = (iconApiTemplate || 'https://favicon.im/{host}?larger=true').trim()
-  let url = tpl.replaceAll('{host}', host)
-  // 对 favicon.im 自动附加 throw-error-on-404=true，避免返回灰色 "f" 占位 SVG
-  if (/^https?:\/\/[^/]*favicon\.im\//i.test(url) && !url.includes('throw-error-on-404')) {
-    url += (url.includes('?') ? '&' : '?') + 'throw-error-on-404=true'
-  }
-  return url
+  return `/api/icon/${encodeURIComponent(host)}`
 }
 
 /** 根据书签名称智能提取 1~2 位高辨识度徽标字 */
 export function monogramText(title, fallbackUrl = '') {
   const raw = (title || '').trim().replace(/^[\s\-_•·【\[（(]+/, '')
   const text = raw || extractHost(fallbackUrl) || '?'
-  // 中文 / 日韩文：取首个汉字，视觉最饱满清晰
   if (/^[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(text)) {
     return text.slice(0, 1)
   }
-  // 英文/数字：优先按分隔符或驼峰取首字母（如 OpenList -> OL, draw-io -> DI, WebSSH -> WS）
   const clean = text.replace(/[^a-zA-Z0-9\s\-_.]/g, ' ').trim()
   if (clean) {
     const parts = clean.split(/[\s\-_.]+/).filter(Boolean)

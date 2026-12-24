@@ -1065,6 +1065,16 @@ button, input, select, textarea { font-family: inherit; }
   background: var(--primary); border-radius: 4px; padding: 0 5px; flex-shrink: 0; font-weight: 600;
 }
 .em-private { background: #d97706 !important; }
+.hn-private-star {
+  color: #f59e0b;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-left: 1px;
+  transform: translateY(1px);
+  user-select: none;
+}
 .hn-card-desc { font-size: 12px; color: var(--text-light); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .hn-card-edit {

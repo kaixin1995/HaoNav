@@ -31,6 +31,7 @@ builder.Services.AddSingleton<HaoNav.NavCache>();
 builder.Services.AddSingleton<HaoNav.SecurityGuard>();
 builder.Services.AddSingleton<HaoNav.LinkChecker>();
 builder.Services.AddSingleton<HaoNav.WeatherService>();
+builder.Services.AddSingleton<HaoNav.IconCache>();
 
 // 监听地址优先级：--urls 参数 > HAONAV_URL 环境变量 > 默认 http://0.0.0.0:8600
 var hasUrlsArg = args.Any(a => a.Equals("--urls", StringComparison.OrdinalIgnoreCase) || a.StartsWith("--urls=", StringComparison.OrdinalIgnoreCase));
@@ -45,6 +46,7 @@ var cache = app.Services.GetRequiredService<HaoNav.NavCache>();
 var sec = app.Services.GetRequiredService<HaoNav.SecurityGuard>();
 var checker = app.Services.GetRequiredService<HaoNav.LinkChecker>();
 var weather = app.Services.GetRequiredService<HaoNav.WeatherService>();
+var iconCache = app.Services.GetRequiredService<HaoNav.IconCache>();
 var slugRegex = new Regex(@"^[a-z0-9][a-z0-9_-]{0,31}$", RegexOptions.Compiled);
 
 // 停机前自动将内存点击计数刷盘
@@ -69,11 +71,17 @@ app.Use(async (ctx, next) =>
     if (path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase))
     {
         var ip = sec.GetClientIp(ctx);
-        // 全局 API 限流：240 次/分钟/IP；敏感端点再叠加更严格限制
-        if (!sec.AllowRate("api", ip, 240, 60))
+        // /api/icon/ 允许高并发（页面首次批量加载图标），其余 API 限流 240/分
+        var isIconReq = path.StartsWith("/api/icon/", StringComparison.OrdinalIgnoreCase);
+        if (!isIconReq && !sec.AllowRate("api", ip, 240, 60))
         {
             ctx.Response.StatusCode = 429;
             await ctx.Response.WriteAsJsonAsync(new HaoNav.ApiMessage { Code = 429, Msg = "请求过于频繁，请稍后再试" }, HaoNav.HaoNavJsonContext.Default.ApiMessage);
+            return;
+        }
+        if (isIconReq && !sec.AllowRate("icon", ip, 1200, 60))
+        {
+            ctx.Response.StatusCode = 429;
             return;
         }
         if (path.StartsWith("/api/click/", StringComparison.OrdinalIgnoreCase) && !sec.AllowRate("click", ip, 40, 60))
@@ -196,7 +204,20 @@ app.MapGet("/api/search", (HttpRequest req, string? kw = null, int excludeSpace 
 // 点击计数：纯内存聚合，5 秒批量落盘，响应 < 1ms
 app.MapPost("/api/click/{id:int}", (int id) => { cache.RecordClick(id); return Msg(0, "ok"); });
 
-// ============ 4. 时钟/天气（强缓存） ============
+// ============ 4. 时钟/天气/同源图标缓存代理（强缓存） ============
+app.MapGet("/api/icon/{host}", async (HttpContext ctx, string host) =>
+{
+    var entry = await iconCache.GetAsync(host, cache.GetSite().IconApi);
+    if (!entry.Found)
+    {
+        // 负缓存：通知浏览器 24 小时内无需重查该无图标域名，前端立即显示名称彩色徽标
+        ctx.Response.Headers["Cache-Control"] = "public, max-age=86400";
+        return Results.StatusCode(StatusCodes.Status204NoContent);
+    }
+    ctx.Response.Headers["Cache-Control"] = "public, max-age=604800, immutable";
+    return Results.File(entry.Data, entry.ContentType);
+});
+
 app.MapGet("/api/lunar", (HttpContext ctx) =>
 {
     ctx.Response.Headers["Cache-Control"] = "public, max-age=3600";
