@@ -55,7 +55,7 @@
           <span v-if="lunarText" class="cy-lunar">[{{ lunarText }}]</span>
         </div>
         <div class="cy-hud-right">
-          <span class="cy-wx" @click="loadWeather" title="点击刷新天气">
+          <span class="cy-wx" @click="loadWeather(true)" title="点击刷新天气">
             <template v-if="weather">{{ weather.icon }} {{ weather.city }} {{ weather.temp }} · {{ weather.text }}</template>
             <template v-else>WX: N/A</template>
           </span>
@@ -115,7 +115,7 @@
           <div v-if="['dark','sou'].includes(theme)" class="hn-topbar-status">
             <span class="status-pill"><i class="fa fa-clock-o"></i> <ClockWidget mode="time" /></span>
             <span class="status-pill hide-sm"><ClockWidget mode="compact" :lunar-text="lunarText" /></span>
-            <span class="status-pill clickable" @click="loadWeather" title="点击刷新">
+            <span class="status-pill clickable" @click="loadWeather(true)" title="点击刷新">
               <template v-if="weather">{{ weather.icon }} {{ weather.city }} {{ weather.temp }}</template>
               <template v-else>🌦️ 天气</template>
             </span>
@@ -194,7 +194,7 @@
             <div class="sun-fc-time"><ClockWidget mode="time" /></div>
             <div class="sun-fc-meta"><ClockWidget mode="sun" :lunar-text="lunarText" /></div>
           </div>
-          <div class="sun-float-card clickable" @click="loadWeather" title="点击刷新天气">
+          <div class="sun-float-card clickable" @click="loadWeather(true)" title="点击刷新天气">
             <template v-if="weather">
               <div class="sun-fc-wx">{{ weather.icon }} {{ weather.temp }} <small>{{ weather.city }} · {{ weather.text }}</small></div>
               <div class="sun-fc-meta">💧 湿度 {{ weather.humidity }} · 💨 风力 {{ weather.wind }}</div>
@@ -412,7 +412,7 @@
           <div v-else-if="theme === 'sakura'" class="sak-hero">
             <div class="sak-widgets">
               <ClockWidget mode="card" card-class="sak-clock" :lunar-text="lunarText" />
-              <div class="bs-weather sak-weather" @click="loadWeather" title="点击刷新">
+              <div class="bs-weather sak-weather" @click="loadWeather(true)" title="点击刷新">
                 <template v-if="weather">
                   <div class="bs-weather-main"><span class="bs-weather-ico">{{ weather.icon }}</span> {{ weather.temp }}</div>
                   <div class="bs-weather-city">{{ weather.city }} · {{ weather.text }} · 💧{{ weather.humidity }}</div>
@@ -479,7 +479,7 @@
             <div class="bs-widgets-pair">
               <ClockWidget mode="card" :lunar-text="lunarText" />
 
-              <div class="bs-weather" @click="loadWeather" title="点击刷新天气">
+              <div class="bs-weather" @click="loadWeather(true)" title="点击刷新天气">
                 <template v-if="weather">
                   <div class="bs-weather-main">
                     <span class="bs-weather-ico">{{ weather.icon }}</span>
@@ -692,7 +692,7 @@
             <button class="mint-close-btn" @click="sideOpen = false">✕</button>
           </div>
           <ClockWidget mode="card" card-class="mint-widget" :lunar-text="lunarText" />
-          <div class="bs-weather mint-widget" @click="loadWeather" title="点击刷新天气">
+          <div class="bs-weather mint-widget" @click="loadWeather(true)" title="点击刷新天气">
             <template v-if="weather">
               <div class="bs-weather-main"><span class="bs-weather-ico">{{ weather.icon }}</span> {{ weather.temp }}</div>
               <div class="bs-weather-city">{{ weather.city }} · {{ weather.text }}</div>
@@ -1461,9 +1461,16 @@ watch(keyword, (val) => {
 })
 
 // ---- 天气 ----
-async function loadWeather() {
+async function loadWeather(force = false) {
   weatherLoading.value = true
-  try { weather.value = await api.get('/api/weather') } catch { weather.value = null }
+  try {
+    const r = await fetch('/api/weather' + (force ? '?_=' + Date.now() : ''), {
+      cache: force ? 'no-store' : 'default',
+      credentials: 'same-origin',
+    })
+    const j = await r.json()
+    weather.value = j.code === 0 ? j.data : null
+  } catch { weather.value = null }
   weatherLoading.value = false
 }
 

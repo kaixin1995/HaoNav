@@ -220,15 +220,16 @@ app.MapGet("/api/icon/{host}", async (HttpContext ctx, string host) =>
 
 app.MapGet("/api/lunar", (HttpContext ctx) =>
 {
-    ctx.Response.Headers["Cache-Control"] = "public, max-age=3600";
     var l = HaoNav.Lunar.Now();
+    ctx.Response.Headers["Cache-Control"] = l != null ? "public, max-age=3600" : "no-store";
     return l == null ? Msg(-1, "农历不可用") : Msg(0, "ok", l);
 });
 
 app.MapGet("/api/weather", async (HttpContext ctx) =>
 {
-    ctx.Response.Headers["Cache-Control"] = "public, max-age=300";
     var w = await weather.GetAsync(cache.GetSite().WeatherCity);
+    // 关键：仅成功结果缓存 5 分钟；失败时必须 no-store，否则浏览器会缓存错误导致点击重试无效
+    ctx.Response.Headers["Cache-Control"] = w != null ? "public, max-age=300" : "no-store";
     return w == null ? Msg(-1, "天气服务暂不可用") : Msg(0, "ok", w);
 });
 
