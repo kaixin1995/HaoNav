@@ -6,19 +6,20 @@
 const MISS_KEY = 'haonav_icon_miss_v1'
 const MISS_TTL_MS = 7 * 24 * 3600 * 1000
 
-const GRADIENTS = [
-  'linear-gradient(135deg, #3b82f6, #2563eb)', // 经典蓝
-  'linear-gradient(135deg, #10b981, #059669)', // 翡翠绿
-  'linear-gradient(135deg, #8b5cf6, #6d28d9)', // 极光紫
-  'linear-gradient(135deg, #f97316, #ea580c)', // 活力橙
-  'linear-gradient(135deg, #ec4899, #db2777)', // 玫瑰粉
-  'linear-gradient(135deg, #06b6d4, #0284c7)', // 晴空青
-  'linear-gradient(135deg, #f59e0b, #d97706)', // 琥珀金
-  'linear-gradient(135deg, #6366f1, #4f46e5)', // 靛青蓝
-  'linear-gradient(135deg, #14b8a6, #0d9488)', // 薄荷青
-  'linear-gradient(135deg, #ef4444, #dc2626)', // 珊瑚红
-  'linear-gradient(135deg, #a855f7, #7c3aed)', // 薰衣紫
-  'linear-gradient(135deg, #0ea5e9, #2563eb)', // 蔚海蓝
+// 12 组低饱和高级莫兰迪淡彩配色（柔和浅底 + 同色系深字 + 极细描边，耐看不刺眼）
+const PASTEL_PALETTE = [
+  { bg: '#eaf1fb', fg: '#3b5f9e', bd: '#dce7f7' }, // 雾霭蓝
+  { bg: '#e7f4ef', fg: '#2f6f58', bd: '#d6ebe2' }, // 鼠尾草绿
+  { bg: '#f0ecfa', fg: '#5e4b96', bd: '#e2dbf5' }, // 淡丁香紫
+  { bg: '#fbf0e6', fg: '#9a5b32', bd: '#f4e2d2' }, // 暖杏陶土
+  { bg: '#f9edf2', fg: '#964b68', bd: '#f0dce5' }, // 烟雾豆沙
+  { bg: '#e8f4f7', fg: '#2d6a7c', bd: '#d5e9ee' }, // 冰川浅青
+  { bg: '#f7f3e4', fg: '#8c6d2f', bd: '#ede5cc' }, // 淡麦穗金
+  { bg: '#eceffa', fg: '#465496', bd: '#dce1f5' }, // 柔靛蓝
+  { bg: '#eaf5f2', fg: '#2e6e63', bd: '#d8ebe6' }, // 浅松石
+  { bg: '#faeeee', fg: '#9c4c4c', bd: '#f2dede' }, // 柔砖红
+  { bg: '#f3eef8', fg: '#6b4d8e', bd: '#e7def2' }, // 薰衣灰紫
+  { bg: '#edf2f7', fg: '#475569', bd: '#dfe7f0' }, // 云雾石板
 ]
 
 // 懒加载内存 + localStorage 失败缓存（防重复请求 204/404 图标）
@@ -132,13 +133,13 @@ export function monogramText(title, fallbackUrl = '') {
   return text.slice(0, 1).toUpperCase()
 }
 
-/** 根据书签名称确定性生成和谐渐变背景色 */
+/** 根据书签名称确定性生成柔和低饱和莫兰迪徽标样式 */
 export function monogramStyle(title, fallbackUrl = '') {
   const s = (title || fallbackUrl || 'HaoNav').trim()
   let hash = 0
   for (let i = 0; i < s.length; i++) {
     hash = ((hash << 5) - hash + s.charCodeAt(i)) | 0
   }
-  const idx = Math.abs(hash) % GRADIENTS.length
-  return { background: GRADIENTS[idx] }
+  const p = PASTEL_PALETTE[Math.abs(hash) % PASTEL_PALETTE.length]
+  return { background: p.bg, color: p.fg, border: `1px solid ${p.bd}` }
 }
