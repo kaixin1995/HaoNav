@@ -562,6 +562,7 @@
             :id="'cat-' + c.id"
             :key="c.id"
             class="hn-cat"
+            :style="{ containIntrinsicSize: `auto ${estimateCatHeight(c.id)}px` }"
             @contextmenu.stop="onCatContextMenu($event, c)"
           >
             <div class="hn-cat-head">
@@ -596,16 +597,15 @@
                   <div class="hn-card-ico-box">
                     <div class="hn-card-monogram" :style="l._monoStyle">{{ l._monoText }}</div>
                     <img
-                      v-if="l._icon && !iconFailed[l.id]"
+                      v-if="l._icon"
                       :src="l._icon"
                       alt=""
                       loading="lazy"
                       decoding="async"
                       referrerpolicy="no-referrer"
                       class="hn-card-img"
-                      :class="{ loaded: iconLoaded[l.id] }"
-                      @load="onIconLoad($event, l.id)"
-                      @error="iconFailed[l.id] = true"
+                      @load="onDomIconLoad"
+                      @error="onDomIconError"
                     />
                   </div>
                   <div class="hn-card-text">
@@ -667,15 +667,15 @@
                       {{ monogramText(h.title, h.url) }}
                     </div>
                     <img
-                      v-if="iconOf(h) && !iconFailed['g_' + h.id]"
+                      v-if="iconOf(h)"
                       :src="iconOf(h)"
                       alt=""
                       loading="lazy"
+                      decoding="async"
                       referrerpolicy="no-referrer"
                       class="hn-card-img"
-                      :class="{ loaded: iconLoaded['g_' + h.id] }"
-                      @load="onIconLoad($event, 'g_' + h.id)"
-                      @error="iconFailed['g_' + h.id] = true"
+                      @load="onDomIconLoad"
+                      @error="onDomIconError"
                     />
                   </div>
                   <div class="hn-card-text">
@@ -758,12 +758,13 @@
                 {{ monogramText(routeModalLink.title, routeModalLink.url) }}
               </div>
               <img
-                v-if="iconOf(routeModalLink) && !iconFailed[routeModalLink.id]"
+                v-if="iconOf(routeModalLink)"
                 :src="iconOf(routeModalLink)"
                 alt=""
                 referrerpolicy="no-referrer"
-                class="hn-card-img loaded"
-                @error="iconFailed[routeModalLink.id] = true"
+                class="hn-card-img"
+                @load="onDomIconLoad"
+                @error="onDomIconError"
               />
             </div>
             <div class="hn-rm-title">
@@ -1053,8 +1054,6 @@ const savingQuick = ref(false)
 const ctxMenu = reactive({ show: false, x: 0, y: 0, type: 'blank', link: null, cat: null })
 const toastMsg = ref({ text: '', ok: true })
 let toastTimer = null
-const iconFailed = reactive({})
-const iconLoaded = reactive({})
 const searchInput = ref(null)
 
 function showToast(text, ok = true) {
@@ -1403,10 +1402,6 @@ async function saveQuickLink() {
     else await api.post('/api/admin/links', l)
     const editedId = l.id
     quickLink.value = null
-    if (editedId) {
-      delete iconFailed[editedId]
-      delete iconLoaded[editedId]
-    }
     // 刷新当前空间数据，保留选中分类
     const prevCat = selCat.value
     await loadSpaceData(currentSlug.value)
@@ -1435,13 +1430,24 @@ async function deleteQuickLink() {
   }
 }
 
-function onIconLoad(e, key) {
+// 纯原生 DOM 控制图标显示与移除，完全绕过 Vue 响应式更新，彻底消除滚动懒加载时的全页 VNode Diff 风暴
+function onDomIconLoad(e) {
   const img = e.target
   if (!img || img.naturalWidth <= 1 || img.naturalHeight <= 1) {
-    iconFailed[key] = true
+    img?.remove()
   } else {
-    iconLoaded[key] = true
+    img.classList.add('loaded')
   }
+}
+
+function onDomIconError(e) {
+  e.target?.remove()
+}
+
+function estimateCatHeight(cid) {
+  const count = linksOf(cid).length
+  if (count === 0) return 140
+  return Math.ceil(count / 4) * 86 + 64
 }
 
 // 跨空间搜索（防抖）
