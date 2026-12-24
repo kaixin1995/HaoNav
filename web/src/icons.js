@@ -6,20 +6,20 @@
 const MISS_KEY = 'haonav_icon_miss_v1'
 const MISS_TTL_MS = 7 * 24 * 3600 * 1000
 
-// 12 组低饱和高级莫兰迪淡彩配色（柔和浅底 + 同色系深字 + 极细描边，耐看不刺眼）
-const PASTEL_PALETTE = [
-  { bg: '#eaf1fb', fg: '#3b5f9e', bd: '#dce7f7' }, // 雾霭蓝
-  { bg: '#e7f4ef', fg: '#2f6f58', bd: '#d6ebe2' }, // 鼠尾草绿
-  { bg: '#f0ecfa', fg: '#5e4b96', bd: '#e2dbf5' }, // 淡丁香紫
-  { bg: '#fbf0e6', fg: '#9a5b32', bd: '#f4e2d2' }, // 暖杏陶土
-  { bg: '#f9edf2', fg: '#964b68', bd: '#f0dce5' }, // 烟雾豆沙
-  { bg: '#e8f4f7', fg: '#2d6a7c', bd: '#d5e9ee' }, // 冰川浅青
-  { bg: '#f7f3e4', fg: '#8c6d2f', bd: '#ede5cc' }, // 淡麦穗金
-  { bg: '#eceffa', fg: '#465496', bd: '#dce1f5' }, // 柔靛蓝
-  { bg: '#eaf5f2', fg: '#2e6e63', bd: '#d8ebe6' }, // 浅松石
-  { bg: '#faeeee', fg: '#9c4c4c', bd: '#f2dede' }, // 柔砖红
-  { bg: '#f3eef8', fg: '#6b4d8e', bd: '#e7def2' }, // 薰衣灰紫
-  { bg: '#edf2f7', fg: '#475569', bd: '#dfe7f0' }, // 云雾石板
+// 12 组黄金中饱和温润莫兰迪色（柔和有层次、白字清晰、既不刺眼也不发灰）
+const BALANCED_PALETTE = [
+  'linear-gradient(135deg, #5c7ec8, #4b6cb5)', // 暮雾蓝
+  'linear-gradient(135deg, #4f947c, #3f7f69)', // 松针绿
+  'linear-gradient(135deg, #8273c4, #6d5eb0)', // 丁香紫
+  'linear-gradient(135deg, #cf8355, #ba6e42)', // 陶土橙
+  'linear-gradient(135deg, #c26e8c, #ad5a78)', // 豆沙粉
+  'linear-gradient(135deg, #4e8fa3, #3d7b8f)', // 静海青
+  'linear-gradient(135deg, #c79a4a, #b38638)', // 琥珀金
+  'linear-gradient(135deg, #6474bf, #5160ab)', // 柔靛蓝
+  'linear-gradient(135deg, #4b968a, #3b8075)', // 青瓷绿
+  'linear-gradient(135deg, #c46a6a, #b05757)', // 砖瓦红
+  'linear-gradient(135deg, #9174ba, #7d60a6)', // 烟薰紫
+  'linear-gradient(135deg, #64778e, #51637a)', // 石板灰蓝
 ]
 
 // 懒加载内存 + localStorage 失败缓存（防重复请求 204/404 图标）
@@ -133,13 +133,13 @@ export function monogramText(title, fallbackUrl = '') {
   return text.slice(0, 1).toUpperCase()
 }
 
-/** 根据书签名称确定性生成柔和低饱和莫兰迪徽标样式 */
+/** 根据书签名称确定性生成黄金中饱和莫兰迪徽标样式 */
 export function monogramStyle(title, fallbackUrl = '') {
   const s = (title || fallbackUrl || 'HaoNav').trim()
   let hash = 0
   for (let i = 0; i < s.length; i++) {
     hash = ((hash << 5) - hash + s.charCodeAt(i)) | 0
   }
-  const p = PASTEL_PALETTE[Math.abs(hash) % PASTEL_PALETTE.length]
-  return { background: p.bg, color: p.fg, border: `1px solid ${p.bd}` }
+  const bg = BALANCED_PALETTE[Math.abs(hash) % BALANCED_PALETTE.length]
+  return { background: bg, color: '#ffffff' }
 }
