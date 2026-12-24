@@ -4,7 +4,7 @@ namespace HaoNav;
 
 /// <summary>
 /// 数据层：单文件 SQLite（App_Data/haonav.db）。
-/// 支持单人多空间（haonav_spaces + space_id），同时向下兼容原站 TwoNav/OneNav 表结构。
+/// 支持单人多空间（haonav_spaces + space_id）及多地址/失效检测扩展。
 /// </summary>
 public sealed class NavDb : IDisposable
 {

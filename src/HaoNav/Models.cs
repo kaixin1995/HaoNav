@@ -23,7 +23,7 @@ public sealed class Space
     [JsonPropertyName("click_count")] public long ClickCount { get; set; }
 }
 
-/// <summary>分类——字段与原站 on_categorys 表一一对应，扩展 space_id 支持多空间</summary>
+/// <summary>分类数据模型（支持一/二级父子树与多空间隔离）</summary>
 public sealed class Category
 {
     [JsonPropertyName("id")] public int Id { get; set; }
@@ -40,7 +40,7 @@ public sealed class Category
     [JsonPropertyName("fid")] public int Fid { get; set; }
 }
 
-/// <summary>链接——字段与原站 on_links 表一一对应；space_id、多地址与检测状态为本系统扩展</summary>
+/// <summary>书签链接数据模型（支持多空间、多线路地址与失效检测）</summary>
 public sealed class Link
 {
     [JsonPropertyName("id")] public int Id { get; set; }
@@ -57,7 +57,7 @@ public sealed class Link
     [JsonPropertyName("click")] public long Click { get; set; }
     [JsonPropertyName("topping")] public int Topping { get; set; }
     [JsonPropertyName("iconurl")] public string IconUrl { get; set; } = "";
-    /// <summary>全部地址（含主地址，最多 20 个；urls[0].url 同步到 on_links.url 保持原站兼容）</summary>
+    /// <summary>全部线路地址（含主地址，最多 20 个；urls[0].url 同步到主 url 列）</summary>
     [JsonPropertyName("urls")] public List<LinkUrl> Urls { get; set; } = new();
     /// <summary>检测状态：0=未测 1=正常 2=失效 3=超时</summary>
     [JsonPropertyName("check_status")] public int CheckStatus { get; set; }

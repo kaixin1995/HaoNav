@@ -1059,7 +1059,7 @@ const weather = ref(null)
 const weatherLoading = ref(true)
 const lunarText = ref('')
 
-// 解析当前 URL 中的空间标识（支持 /s/slug 与原站 ?u=slug）
+// 解析当前 URL 中的空间标识（支持 /s/slug 与 ?u=slug 跳转）
 function parseSlugFromUrl() {
   const m = window.location.pathname.match(/^\/s\/([^/]+)/i)
   if (m) return decodeURIComponent(m[1]).toLowerCase()
