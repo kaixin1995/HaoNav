@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540">
+  <defs>
+    <filter id="sh2" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="540" rx="18" fill="#f1f5f9"/>
+
+  <!-- Left Half: Admin Console -->
+  <g transform="translate(24,24)" filter="url(#sh2)">
+    <rect width="676" height="492" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+    <!-- Dark Navy Sidebar -->
+    <rect width="152" height="492" rx="16" fill="#0f172a"/>
+    <rect x="136" y="0" width="16" height="492" fill="#0f172a"/>
+    <text x="20" y="36" font-family="-apple-system,PingFang SC,sans-serif" font-size="15" font-weight="800" fill="#ffffff">🧭 HaoNav</text>
+    <g font-family="-apple-system,PingFang SC,sans-serif" font-size="12" fill="#94a3b8">
+      <rect x="10" y="56" width="132" height="32" rx="8" fill="#3b82f6"/>
+      <text x="22" y="76" font-weight="700" fill="#ffffff">⊞  空间管理</text>
+      <text x="22" y="114">🔖  链接管理</text>
+      <text x="22" y="148">📁  分类管理</text>
+      <text x="22" y="182">🩺  检测中心</text>
+      <text x="22" y="216">🎨  外观与设置</text>
+      <text x="22" y="250">⇄  导入与导出</text>
+      <text x="22" y="284">🛡  安全与密钥</text>
+    </g>
+    <!-- Topbar -->
+    <rect x="152" y="0" width="524" height="52" rx="16" fill="#ffffff"/>
+    <line x1="152" y1="52" x2="676" y2="52" stroke="#e2e8f0"/>
+    <text x="174" y="32" font-family="-apple-system,PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#0f172a">导航空间管理</text>
+    <rect x="572" y="13" width="84" height="26" rx="7" fill="#3b82f6"/>
+    <text x="614" y="30" text-anchor="middle" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">＋ 新建空间</text>
+
+    <!-- Stats Row -->
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <rect x="172" y="70" width="114" height="62" rx="11" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="186" y="98" font-size="20" font-weight="800" fill="#2563eb">3</text>
+      <text x="186" y="118" font-size="11" fill="#64748b">导航空间</text>
+
+      <rect x="296" y="70" width="114" height="62" rx="11" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="310" y="98" font-size="20" font-weight="800" fill="#0f172a">41</text>
+      <text x="310" y="118" font-size="11" fill="#64748b">全站分类</text>
+
+      <rect x="420" y="70" width="114" height="62" rx="11" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="434" y="98" font-size="20" font-weight="800" fill="#059669">683</text>
+      <text x="434" y="118" font-size="11" fill="#64748b">全部书签</text>
+
+      <rect x="544" y="70" width="114" height="62" rx="11" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="558" y="98" font-size="20" font-weight="800" fill="#059669">安全</text>
+      <text x="558" y="118" font-size="11" fill="#64748b">自定义凭据</text>
+    </g>
+
+    <!-- Space Cards -->
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <rect x="172" y="148" width="236" height="156" rx="13" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+      <rect x="188" y="164" width="34" height="34" rx="9" fill="#3f6ec6"/>
+      <text x="205" y="186" text-anchor="middle" font-size="14" fill="#fff">🏠</text>
+      <text x="232" y="179" font-size="14" font-weight="700" fill="#0f172a">主导航</text>
+      <text x="232" y="196" font-size="11" fill="#3b82f6">/</text>
+      <rect x="188" y="212" width="204" height="44" rx="8" fill="#f8fafc"/>
+      <text x="222" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">25</text>
+      <text x="222" y="248" text-anchor="middle" font-size="10" fill="#64748b">分类</text>
+      <text x="290" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">464</text>
+      <text x="290" y="248" text-anchor="middle" font-size="10" fill="#64748b">书签</text>
+      <text x="358" y="232" text-anchor="middle" font-size="12" font-weight="600" fill="#059669">公开</text>
+      <text x="358" y="248" text-anchor="middle" font-size="10" fill="#64748b">状态</text>
+      <rect x="188" y="268" width="76" height="24" rx="6" fill="#3b82f6"/>
+      <text x="226" y="284" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">管理书签</text>
+      <rect x="272" y="268" width="52" height="24" rx="6" fill="#f1f5f9"/>
+      <text x="298" y="284" text-anchor="middle" font-size="11" fill="#334155">编辑</text>
+
+      <rect x="422" y="148" width="236" height="156" rx="13" fill="#ffffff" stroke="#e2e8f0"/>
+      <rect x="438" y="164" width="34" height="34" rx="9" fill="#1e293b"/>
+      <text x="455" y="186" text-anchor="middle" font-size="14" fill="#fff">🐙</text>
+      <text x="482" y="179" font-size="14" font-weight="700" fill="#0f172a">GitHub</text>
+      <text x="482" y="196" font-size="11" fill="#3b82f6">/s/github</text>
+      <rect x="438" y="212" width="204" height="44" rx="8" fill="#f8fafc"/>
+      <text x="472" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">12</text>
+      <text x="472" y="248" text-anchor="middle" font-size="10" fill="#64748b">分类</text>
+      <text x="540" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">217</text>
+      <text x="540" y="248" text-anchor="middle" font-size="10" fill="#64748b">书签</text>
+      <text x="608" y="232" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4f46e5">暗夜主题</text>
+      <text x="608" y="248" text-anchor="middle" font-size="10" fill="#64748b">独立布局</text>
+      <rect x="438" y="268" width="76" height="24" rx="6" fill="#3b82f6"/>
+      <text x="476" y="284" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">管理书签</text>
+      <rect x="522" y="268" width="52" height="24" rx="6" fill="#f1f5f9"/>
+      <text x="548" y="284" text-anchor="middle" font-size="11" fill="#334155">编辑</text>
+    </g>
+
+    <!-- Security Posture Bar -->
+    <rect x="172" y="322" width="486" height="148" rx="13" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="190" y="348" font-family="-apple-system,PingFang SC,sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">🛡 外网安全态势与缓存引擎</text>
+    <g font-family="-apple-system,PingFang SC,sans-serif" font-size="12" fill="#475569">
+      <text x="190" y="378">✓ 登录防爆破锁定（5次失败锁15分钟）+ 防账号时序枚举</text>
+      <text x="190" y="404">✓ 死链检测 &amp; 抓标题全链路 SSRF 防护（拦截私网与云元数据）</text>
+      <text x="190" y="430">✓ SQLite WAL + 全内存读缓存 + ETag/304 + Brotli/Gzip 压缩</text>
+      <text x="190" y="456">✓ 同源磁盘图标缓存（30天命中 / 7天负缓存）+ 莫兰迪名称徽标</text>
+    </g>
+  </g>
+
+  <!-- Right Half: Multi-Route Modal + Quick Add Feature -->
+  <g transform="translate(724,24)" filter="url(#sh2)" font-family="-apple-system,PingFang SC,sans-serif">
+    <!-- Multi-Route Chooser Modal -->
+    <rect width="452" height="266" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="20" y="20" width="40" height="40" rx="11" fill="#5c7ec8"/>
+    <text x="40" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">PV</text>
+    <text x="72" y="36" font-size="15.5" font-weight="800" fill="#1f2937">Proxmox VE <tspan fill="#d4964e">*</tspan></text>
+    <text x="72" y="54" font-size="11.5" fill="#64748b">多线路书签 · 点击卡片弹出自由选择</text>
+    <line x1="0" y1="74" x2="452" y2="74" stroke="#eef2f6"/>
+
+    <!-- Route 1 -->
+    <rect x="18" y="88" width="416" height="52" rx="11" fill="#f1f5f9"/>
+    <circle cx="42" cy="114" r="13" fill="#3f6ec6"/>
+    <text x="42" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">主</text>
+    <text x="64" y="109" font-size="13" font-weight="700" fill="#1f2937">内网直连高速口</text>
+    <rect x="164" y="96" width="52" height="17" rx="8.5" fill="rgba(16,185,129,0.14)"/>
+    <text x="190" y="108" text-anchor="middle" font-size="10" font-weight="700" fill="#059669">🏠 内网</text>
+    <text x="64" y="128" font-family="monospace" font-size="11" fill="#64748b">https://192.168.1.10:8006/</text>
+    <text x="418" y="118" text-anchor="end" font-size="12" font-weight="700" fill="#3f6ec6">打开 ↗</text>
+
+    <!-- Route 2 -->
+    <rect x="18" y="150" width="416" height="52" rx="11" fill="#edf3fc" stroke="#3f6ec6" stroke-width="1.2"/>
+    <circle cx="42" cy="176" r="13" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="42" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">1</text>
+    <text x="64" y="171" font-size="13" font-weight="700" fill="#1f2937">公网反代线路</text>
+    <rect x="150" y="158" width="52" height="17" rx="8.5" fill="rgba(59,130,246,0.14)"/>
+    <text x="176" y="170" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">🌐 公网</text>
+    <text x="64" y="190" font-family="monospace" font-size="11" fill="#64748b">https://pve.example.com/</text>
+    <text x="418" y="180" text-anchor="end" font-size="12" font-weight="700" fill="#3f6ec6">打开 ↗</text>
+
+    <!-- Route 3 -->
+    <rect x="18" y="212" width="416" height="38" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+    <text x="226" y="235" text-anchor="middle" font-size="12" fill="#64748b">单书签支持多达 20 条线路 · 一键复制网址 · 一键原地编辑</text>
+
+    <!-- Bottom Card: Quick Add -->
+    <rect y="286" width="452" height="206" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="22" y="316" font-size="15" font-weight="800" fill="#1f2937">＋ 前台快捷添加书签</text>
+    <rect x="174" y="299" width="128" height="22" rx="11" fill="rgba(63,110,198,0.11)"/>
+    <text x="238" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#3f6ec6">当前空间：GitHub</text>
+    <line x1="0" y1="332" x2="452" y2="332" stroke="#eef2f6"/>
+
+    <rect x="20" y="346" width="318" height="34" rx="9" fill="#f8fafc" stroke="#dce3ed"/>
+    <text x="32" y="367" font-family="monospace" font-size="12" fill="#475569">https://github.com/vuejs/core</text>
+    <rect x="346" y="346" width="86" height="34" rx="9" fill="#edf3fc"/>
+    <text x="389" y="367" text-anchor="middle" font-size="12" font-weight="600" fill="#3f6ec6">✨ 抓标题</text>
+
+    <rect x="20" y="392" width="200" height="34" rx="9" fill="#ffffff" stroke="#dce3ed"/>
+    <text x="32" y="413" font-size="12" fill="#1f2937">Vue 3 Core</text>
+    <rect x="232" y="392" width="200" height="34" rx="9" fill="#ffffff" stroke="#dce3ed"/>
+    <text x="244" y="413" font-size="12" fill="#475569">前端框架 ▾</text>
+
+    <rect x="342" y="442" width="90" height="32" rx="9" fill="#3f6ec6"/>
+    <text x="387" y="462" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">立即添加</text>
+    <text x="22" y="462" font-size="11.5" fill="#64748b">支持公开 / 私有 / 置顶与多线路一键添加</text>
+  </g>
+</svg>

@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540">
+  <defs>
+    <linearGradient id="auBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e5e0fb"/>
+      <stop offset="50%" stop-color="#e3f1fc"/>
+      <stop offset="100%" stop-color="#fae6f2"/>
+    </linearGradient>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="540" rx="18" fill="#f8fafc"/>
+  <text x="600" y="38" text-anchor="middle" font-family="-apple-system,PingFang SC,sans-serif" font-size="18" font-weight="800" fill="#1e293b">8 套独立布局架构一览（不仅换色，空间骨架彻底重塑）</text>
+
+  <!-- Row 1: 4 themes -->
+  <!-- 1. 白素经典 -->
+  <g transform="translate(24,62)" filter="url(#sh)">
+    <rect width="272" height="214" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="12" y="12" width="248" height="142" rx="10" fill="#eef1f6"/>
+    <rect x="12" y="12" width="54" height="142" rx="8" fill="#ffffff"/>
+    <rect x="20" y="22" width="38" height="8" rx="4" fill="#3f6ec6"/>
+    <rect x="20" y="38" width="32" height="6" rx="3" fill="#cbd5e1"/>
+    <rect x="20" y="50" width="36" height="6" rx="3" fill="#cbd5e1"/>
+    <rect x="74" y="20" width="116" height="34" rx="7" fill="#5278ba"/>
+    <rect x="196" y="20" width="26" height="34" rx="7" fill="#448671"/>
+    <rect x="226" y="20" width="26" height="34" rx="7" fill="#4684ae"/>
+    <rect x="74" y="64" width="56" height="24" rx="5" fill="#ffffff"/>
+    <rect x="135" y="64" width="56" height="24" rx="5" fill="#ffffff"/>
+    <rect x="196" y="64" width="56" height="24" rx="5" fill="#ffffff"/>
+    <rect x="74" y="94" width="56" height="24" rx="5" fill="#ffffff"/>
+    <rect x="135" y="94" width="56" height="24" rx="5" fill="#ffffff"/>
+    <rect x="196" y="94" width="56" height="24" rx="5" fill="#ffffff"/>
+    <text x="16" y="178" font-family="-apple-system,PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#1e293b">1. 白素经典 (baisu)</text>
+    <text x="16" y="198" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#64748b">左固定分类树 · 三联横幅时钟天气</text>
+  </g>
+
+  <!-- 2. 暗夜指挥台 -->
+  <g transform="translate(316,62)" filter="url(#sh)">
+    <rect width="272" height="214" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="12" y="12" width="248" height="142" rx="10" fill="#111622"/>
+    <rect x="12" y="12" width="248" height="24" rx="8" fill="#182032"/>
+    <rect x="22" y="20" width="42" height="8" rx="4" fill="#7ca7e8"/>
+    <rect x="180" y="20" width="70" height="8" rx="4" fill="#2c3850"/>
+    <rect x="66" y="46" width="140" height="18" rx="9" fill="#1d273c" stroke="#334155"/>
+    <rect x="24" y="72" width="38" height="10" rx="5" fill="#7ca7e8"/>
+    <rect x="68" y="72" width="38" height="10" rx="5" fill="#1e293b"/>
+    <rect x="112" y="72" width="38" height="10" rx="5" fill="#1e293b"/>
+    <rect x="24" y="90" width="72" height="24" rx="5" fill="#182032"/>
+    <rect x="102" y="90" width="72" height="24" rx="5" fill="#182032"/>
+    <rect x="180" y="90" width="68" height="24" rx="5" fill="#182032"/>
+    <rect x="24" y="120" width="72" height="24" rx="5" fill="#182032"/>
+    <rect x="102" y="120" width="72" height="24" rx="5" fill="#182032"/>
+    <rect x="180" y="120" width="68" height="24" rx="5" fill="#182032"/>
+    <text x="16" y="178" font-family="-apple-system,PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#1e293b">2. 暗夜指挥台 (dark)</text>
+    <text x="16" y="198" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#64748b">无侧栏顶栏导航 · 横向分类 · Bento 网格</text>
+  </g>
+
+  <!-- 3. 极光浮岛 -->
+  <g transform="translate(608,62)" filter="url(#sh)">
+    <rect width="272" height="214" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="12" y="12" width="248" height="142" rx="10" fill="url(#auBg)"/>
+    <rect x="20" y="20" width="50" height="126" rx="10" fill="rgba(255,255,255,0.78)" stroke="#ffffff"/>
+    <rect x="28" y="30" width="34" height="7" rx="3.5" fill="#7960c9"/>
+    <rect x="28" y="44" width="28" height="5" rx="2.5" fill="#b8b0d8"/>
+    <rect x="78" y="20" width="174" height="32" rx="10" fill="rgba(255,255,255,0.78)" stroke="#ffffff"/>
+    <rect x="78" y="58" width="84" height="22" rx="8" fill="rgba(255,255,255,0.78)"/>
+    <rect x="168" y="58" width="84" height="22" rx="8" fill="rgba(255,255,255,0.78)"/>
+    <rect x="78" y="88" width="84" height="26" rx="9" fill="rgba(255,255,255,0.82)"/>
+    <rect x="168" y="88" width="84" height="26" rx="9" fill="rgba(255,255,255,0.82)"/>
+    <rect x="78" y="120" width="84" height="26" rx="9" fill="rgba(255,255,255,0.82)"/>
+    <rect x="168" y="120" width="84" height="26" rx="9" fill="rgba(255,255,255,0.82)"/>
+    <text x="16" y="178" font-family="-apple-system,PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#1e293b">3. 极光浮岛 (aurora)</text>
+    <text x="16" y="198" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#64748b">悬浮圆角毛玻璃侧栏 · 流光渐变卡片</text>
+  </g>
+
+  <!-- 4. 极简新标签页 -->
+  <g transform="translate(900,62)" filter="url(#sh)">
+    <rect width="272" height="214" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="12" y="12" width="248" height="142" rx="10" fill="#f8f9fa"/>
+    <rect x="108" y="24" width="56" height="10" rx="5" fill="#374151"/>
+    <rect x="64" y="42" width="144" height="18" rx="9" fill="#ffffff" stroke="#dce1e7"/>
+    <rect x="34" y="72" width="44" height="34" rx="9" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="88" y="72" width="44" height="34" rx="9" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="142" y="72" width="44" height="34" rx="9" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="196" y="72" width="44" height="34" rx="9" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="34" y="112" width="44" height="34" rx="9" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="88" y="112" width="44" height="34" rx="9" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="142" y="112" width="44" height="34" rx="9" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="196" y="112" width="44" height="34" rx="9" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="16" y="178" font-family="-apple-system,PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#1e293b">4. 极简新标签页 (sou)</text>
+    <text x="16" y="198" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#64748b">无侧栏居中大搜索 · 方形图标速拨磁贴</text>
+  </g>
+
+  <!-- Row 2: 4 themes -->
+  <!-- 5. 薄荷杂志流 -->
+  <g transform="translate(24,298)" filter="url(#sh)">
+    <rect width="272" height="214" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="12" y="12" width="248" height="142" rx="10" fill="#edf6f2"/>
+    <rect x="12" y="12" width="248" height="24" rx="8" fill="#ffffff"/>
+    <rect x="78" y="18" width="110" height="12" rx="6" fill="#e5f2ec"/>
+    <rect x="20" y="46" width="84" height="44" rx="8" fill="#ffffff"/>
+    <rect x="110" y="46" width="84" height="44" rx="8" fill="#ffffff"/>
+    <rect x="20" y="98" width="84" height="44" rx="8" fill="#ffffff"/>
+    <rect x="110" y="98" width="84" height="44" rx="8" fill="#ffffff"/>
+    <!-- Right sticky rail -->
+    <rect x="202" y="46" width="50" height="26" rx="7" fill="#3a8568"/>
+    <rect x="202" y="78" width="50" height="22" rx="7" fill="#468a98"/>
+    <rect x="202" y="106" width="50" height="38" rx="7" fill="#ffffff"/>
+    <text x="16" y="178" font-family="-apple-system,PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#1e293b">5. 薄荷杂志流 (mint)</text>
+    <text x="16" y="198" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#64748b">顶栏搜索 · 左侧宽卡 · 右侧粘性概览栏</text>
+  </g>
+
+  <!-- 6. 暖阳画廊 -->
+  <g transform="translate(316,298)" filter="url(#sh)">
+    <rect width="272" height="214" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="12" y="12" width="248" height="142" rx="10" fill="#f7f2ec"/>
+    <rect x="12" y="12" width="248" height="58" rx="8" fill="#cc7754"/>
+    <rect x="74" y="34" width="124" height="16" rx="8" fill="#ffffff"/>
+    <rect x="52" y="58" width="78" height="22" rx="6" fill="#ffffff" stroke="#f0dfd4"/>
+    <rect x="142" y="58" width="78" height="22" rx="6" fill="#ffffff" stroke="#f0dfd4"/>
+    <rect x="24" y="92" width="72" height="24" rx="6" fill="#ffffff"/>
+    <rect x="102" y="92" width="72" height="24" rx="6" fill="#ffffff"/>
+    <rect x="180" y="92" width="68" height="24" rx="6" fill="#ffffff"/>
+    <rect x="24" y="122" width="72" height="24" rx="6" fill="#ffffff"/>
+    <rect x="102" y="122" width="72" height="24" rx="6" fill="#ffffff"/>
+    <rect x="180" y="122" width="68" height="24" rx="6" fill="#ffffff"/>
+    <text x="16" y="178" font-family="-apple-system,PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#1e293b">6. 暖阳画廊 (sunset)</text>
+    <text x="16" y="198" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#64748b">全幅暖阳大横幅 · 跨界悬浮时钟天气卡</text>
+  </g>
+
+  <!-- 7. 樱花浮坞 -->
+  <g transform="translate(608,298)" filter="url(#sh)">
+    <rect width="272" height="214" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="12" y="12" width="248" height="142" rx="10" fill="#f8f1f4"/>
+    <rect x="22" y="22" width="64" height="22" rx="8" fill="#b8668b"/>
+    <rect x="22" y="48" width="64" height="22" rx="8" fill="#9272ba"/>
+    <rect x="94" y="22" width="156" height="48" rx="10" fill="#c4789d"/>
+    <!-- Floating Pill Dock -->
+    <rect x="52" y="78" width="168" height="18" rx="9" fill="#ffffff" stroke="#f0d9e4"/>
+    <rect x="58" y="82" width="32" height="10" rx="5" fill="#b8567e"/>
+    <rect x="22" y="106" width="72" height="36" rx="10" fill="#ffffff"/>
+    <rect x="100" y="106" width="72" height="36" rx="10" fill="#ffffff"/>
+    <rect x="178" y="106" width="72" height="36" rx="10" fill="#ffffff"/>
+    <text x="16" y="178" font-family="-apple-system,PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#1e293b">7. 樱花浮坞 (sakura)</text>
+    <text x="16" y="198" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#64748b">不对称双栏 Hero · 居中毛玻璃浮坞 Dock</text>
+  </g>
+
+  <!-- 8. 赛博终端 -->
+  <g transform="translate(900,298)" filter="url(#sh)">
+    <rect width="272" height="214" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="12" y="12" width="248" height="142" rx="10" fill="#070812"/>
+    <rect x="12" y="12" width="248" height="20" rx="4" fill="#0d1124" stroke="#06b6d4" stroke-opacity="0.4"/>
+    <circle cx="22" cy="22" r="3" fill="#10b981"/>
+    <rect x="12" y="34" width="52" height="120" fill="#0b0e1e"/>
+    <rect x="72" y="40" width="180" height="22" rx="2" fill="#0e1226" stroke="#06b6d4" stroke-opacity="0.5"/>
+    <text x="80" y="54" font-family="monospace" font-size="8.5" fill="#10b981">root@haonav:~$ _</text>
+    <rect x="72" y="70" width="86" height="24" rx="2" fill="#10152b" stroke="#06b6d4" stroke-opacity="0.35"/>
+    <rect x="166" y="70" width="86" height="24" rx="2" fill="#10152b" stroke="#06b6d4" stroke-opacity="0.35"/>
+    <rect x="72" y="102" width="86" height="24" rx="2" fill="#10152b" stroke="#f43f5e" stroke-opacity="0.45"/>
+    <rect x="166" y="102" width="86" height="24" rx="2" fill="#10152b" stroke="#06b6d4" stroke-opacity="0.35"/>
+    <text x="16" y="178" font-family="-apple-system,PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#1e293b">8. 赛博终端 (cyber)</text>
+    <text x="16" y="198" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#64748b">HUD 遥测顶栏 · CLI 命令搜索 · 霓虹锐角</text>
+  </g>
+</svg>
