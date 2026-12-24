@@ -621,16 +621,6 @@
                   </div>
                 </a>
 
-                <!-- 多线路标识角标（点击直接打开线路选择弹窗） -->
-                <button
-                  v-if="l._multi"
-                  class="hn-card-more"
-                  :title="`${l.urls.length} 个线路地址，点击自由选择`"
-                  @click.stop="openRouteModal(l)"
-                >
-                  <i class="fa fa-code-fork"></i> {{ l.urls.length }}
-                </button>
-
                 <!-- 已登录时悬浮快捷编辑按钮 -->
                 <button
                   v-if="loggedIn"

@@ -1067,14 +1067,6 @@ button, input, select, textarea { font-family: inherit; }
 .em-private { background: #d97706 !important; }
 .hn-card-desc { font-size: 12px; color: var(--text-light); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.hn-card-more {
-  position: absolute; right: 8px; top: 8px;
-  border: 1px solid var(--card-border); background: var(--muted-bg); color: var(--primary);
-  border-radius: 99px; font-size: 11px; font-weight: 700; padding: 2px 8px; cursor: pointer; z-index: 5;
-  display: inline-flex; align-items: center; gap: 4px; transition: all .15s;
-}
-.hn-card-more:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
-
 .hn-card-edit {
   position: absolute; right: 8px; bottom: 8px;
   width: 24px; height: 24px; border-radius: 7px;
