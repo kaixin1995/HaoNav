@@ -219,6 +219,7 @@
                             <span class="adm-mini-mono" :style="monogramStyle(l.title, l.url)">{{ monogramText(l.title, l.url) }}</span>
                             <img
                               v-if="iconOf(l)"
+                              :key="iconOf(l)"
                               :src="iconOf(l)"
                               class="adm-mini-ico"
                               alt=""
@@ -757,7 +758,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { api, setToken, getToken, probeAdmin } from './api.js'
 import { THEMES } from './themes.js'
-import { resolveFaviconUrl, monogramText, monogramStyle } from './icons.js'
+import { resolveFaviconUrl, iconCacheKey, clearIconMiss, monogramText, monogramStyle } from './icons.js'
 
 const QUICK_ICONS = [
   'fa-star', 'fa-compass', 'fa-code', 'fa-cloud', 'fa-wrench', 'fa-book',
@@ -1067,8 +1068,10 @@ async function saveLink() {
   try {
     const l = editingLink.value
     l.space_id = activeSpaceId.value
+    if (l.urls?.[0]?.url) l.url = l.urls[0].url
     if (l.id) await api.put('/api/admin/links/' + l.id, l)
     else await api.post('/api/admin/links', l)
+    clearIconMiss(iconCacheKey(l))
     editingLink.value = null
     await loadAll()
     toast('链接已保存')

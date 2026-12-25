@@ -59,6 +59,15 @@ export function markIconMiss(key) {
   }, 500)
 }
 
+export function clearIconMiss(key) {
+  if (!key) return
+  const map = loadMissMap()
+  if (key in map) {
+    delete map[key]
+    try { localStorage.setItem(MISS_KEY, JSON.stringify(map)) } catch {}
+  }
+}
+
 function isIconMissed(key) {
   if (!key) return false
   const exp = loadMissMap()[key]

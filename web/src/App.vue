@@ -598,6 +598,7 @@
                     <div class="hn-card-monogram" :style="l._monoStyle">{{ l._monoText }}</div>
                     <img
                       v-if="l._icon"
+                      :key="l._icon"
                       :src="l._icon"
                       :data-ikey="l._ikey"
                       alt=""
@@ -659,6 +660,7 @@
                     </div>
                     <img
                       v-if="iconOf(h)"
+                      :key="iconOf(h)"
                       :src="iconOf(h)"
                       :data-ikey="iconCacheKey(h)"
                       alt=""
@@ -751,6 +753,7 @@
               </div>
               <img
                 v-if="iconOf(routeModalLink)"
+                :key="iconOf(routeModalLink)"
                 :src="iconOf(routeModalLink)"
                 :data-ikey="iconCacheKey(routeModalLink)"
                 alt=""
@@ -1006,7 +1009,7 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 import { api, setToken, getToken, probeAdmin } from './api.js'
-import { resolveFaviconUrl, iconCacheKey, markIconMiss, monogramText, monogramStyle, isIntranetUrl } from './icons.js'
+import { resolveFaviconUrl, iconCacheKey, markIconMiss, clearIconMiss, monogramText, monogramStyle, isIntranetUrl } from './icons.js'
 import ClockWidget from './ClockWidget.vue'
 
 const booted = ref(false)
@@ -1105,15 +1108,15 @@ const bannerStyle = computed(() => {
 
 watch(theme, (t) => { document.documentElement.dataset.theme = t }, { immediate: true })
 
-async function loadSpaceData(slug) {
+async function loadSpaceData(slug, preserveCat = false) {
   spaceLocked.value = false
-  selCat.value = 0
+  if (!preserveCat) selCat.value = 0
   routeModalLink.value = null
   const qs = slug ? `?space=${encodeURIComponent(slug)}` : ''
   const headers = { 'X-HaoNav-Token': getToken() }
   const [rc, rl] = await Promise.all([
-    fetch('/api/categories' + qs, { headers, credentials: 'same-origin' }).then((r) => r.json()),
-    fetch('/api/links' + qs, { headers, credentials: 'same-origin' }).then((r) => r.json()),
+    fetch('/api/categories' + qs, { headers, credentials: 'same-origin', cache: 'no-cache' }).then((r) => r.json()),
+    fetch('/api/links' + qs, { headers, credentials: 'same-origin', cache: 'no-cache' }).then((r) => r.json()),
   ])
   if (rc.code === 403 || rl.code === 403) {
     spaceLocked.value = true
@@ -1129,6 +1132,9 @@ async function loadSpaceData(slug) {
   }
   categories.value = rc.code === 0 ? (rc.data || []) : []
   links.value = rl.code === 0 ? (rl.data || []) : []
+  if (selCat.value > 0 && !categories.value.some((c) => c.id === selCat.value)) {
+    selCat.value = 0
+  }
   document.title = displaySubtitle.value ? `${displayTitle.value} - ${displaySubtitle.value}` : displayTitle.value
   document.documentElement.dataset.theme = theme.value
 }
@@ -1157,12 +1163,31 @@ function selectCat(id) {
 function onGlobalClick() {
   if (spaceMenuOpen.value) spaceMenuOpen.value = false
   if (mobileSpaceOpen.value) mobileSpaceOpen.value = false
-  if (ctxMenu.show) ctxMenu.show = false
+  if (ctxMenu.show) closeCtxMenu()
 }
 
 // ---- 鼠标右键上下文菜单 ----
 function closeCtxMenu() {
   ctxMenu.show = false
+  ctxMenu.link = null
+  ctxMenu.cat = null
+}
+
+function toLinkPayload(l, patch = {}) {
+  return {
+    id: l.id,
+    space_id: l.space_id || currentSpace.value?.id || 1,
+    fid: l.fid,
+    title: l.title,
+    url: l.url,
+    description: l.description || '',
+    weight: l.weight || 0,
+    property: l.property || 0,
+    topping: l.topping || 0,
+    iconurl: l.iconurl || '',
+    urls: (l.urls || []).map((u) => ({ url: u.url, label: u.label || '', weight: u.weight || 0, primary: !!u.primary })),
+    ...patch,
+  }
 }
 
 function positionCtxMenu(e, estWidth, estHeight) {
@@ -1250,10 +1275,8 @@ async function ctxToggleTopping() {
   if (!l) return
   const next = l.topping === 1 ? 0 : 1
   try {
-    await api.put('/api/admin/links/' + l.id, { ...l, topping: next })
-    const prevCat = selCat.value
-    await loadSpaceData(currentSlug.value)
-    selCat.value = prevCat
+    await api.put('/api/admin/links/' + l.id, toLinkPayload(l, { topping: next }))
+    await loadSpaceData(currentSlug.value, true)
     showToast(next === 1 ? '已置顶该书签' : '已取消置顶')
   } catch (e) { showToast(e.message || '操作失败', false) }
 }
@@ -1264,10 +1287,8 @@ async function ctxTogglePrivate() {
   if (!l) return
   const next = l.property === 1 ? 0 : 1
   try {
-    await api.put('/api/admin/links/' + l.id, { ...l, property: next })
-    const prevCat = selCat.value
-    await loadSpaceData(currentSlug.value)
-    selCat.value = prevCat
+    await api.put('/api/admin/links/' + l.id, toLinkPayload(l, { property: next }))
+    await loadSpaceData(currentSlug.value, true)
     showToast(next === 1 ? '已设为私有（仅登录可见）' : '已设为公开')
   } catch (e) { showToast(e.message || '操作失败', false) }
 }
@@ -1279,9 +1300,7 @@ async function ctxDeleteLink() {
   if (!confirm(`确定删除书签「${l.title}」（含全部备用地址）？`)) return
   try {
     await api.del('/api/admin/links/' + l.id)
-    const prevCat = selCat.value
-    await loadSpaceData(currentSlug.value)
-    selCat.value = prevCat
+    await loadSpaceData(currentSlug.value, true)
     showToast(`已删除「${l.title}」`)
   } catch (e) { showToast(e.message || '删除失败', false) }
 }
@@ -1391,14 +1410,14 @@ async function saveQuickLink() {
 
   savingQuick.value = true
   try {
-    if (l.id) await api.put('/api/admin/links/' + l.id, l)
-    else await api.post('/api/admin/links', l)
+    const payload = toLinkPayload(l)
+    if (l.id) await api.put('/api/admin/links/' + l.id, payload)
+    else await api.post('/api/admin/links', payload)
+    clearIconMiss(iconCacheKey(payload))
     const editedId = l.id
     quickLink.value = null
     // 刷新当前空间数据，保留选中分类
-    const prevCat = selCat.value
-    await loadSpaceData(currentSlug.value)
-    selCat.value = prevCat
+    await loadSpaceData(currentSlug.value, true)
     showToast(editedId ? '书签已更新' : '书签已添加到当前空间')
   } catch (e) {
     showToast(e.message || '保存失败', false)
@@ -1414,30 +1433,34 @@ async function deleteQuickLink() {
   try {
     await api.del('/api/admin/links/' + l.id)
     quickLink.value = null
-    const prevCat = selCat.value
-    await loadSpaceData(currentSlug.value)
-    selCat.value = prevCat
+    await loadSpaceData(currentSlug.value, true)
     showToast('已删除')
   } catch (e) {
     showToast(e.message || '删除失败', false)
   }
 }
 
-// 纯原生 DOM 控制图标显示与移除，失败域名写入本地 7 天负缓存，零 Vue 重渲染
+// 纯原生 DOM 控制图标显示与隐藏，失败域名写入本地 7 天负缓存，零 Vue 重渲染
+// 注意：严禁调用 img.remove()！移除 Vue 托管的 v-if 节点会导致后续任意数据刷新时 patchBlockChildren 的 parentNode 为 null 从而让整个组件树更新崩溃
 function onDomIconLoad(e) {
   const img = e.target
-  if (!img || img.naturalWidth <= 1 || img.naturalHeight <= 1) {
-    if (img?.dataset?.ikey) markIconMiss(img.dataset.ikey)
-    img?.remove()
+  if (!img) return
+  if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
+    if (img.dataset?.ikey) markIconMiss(img.dataset.ikey)
+    img.classList.remove('loaded')
+    img.style.display = 'none'
   } else {
+    img.style.display = ''
     img.classList.add('loaded')
   }
 }
 
 function onDomIconError(e) {
   const img = e.target
-  if (img?.dataset?.ikey) markIconMiss(img.dataset.ikey)
-  img?.remove()
+  if (!img) return
+  if (img.dataset?.ikey) markIconMiss(img.dataset.ikey)
+  img.classList.remove('loaded')
+  img.style.display = 'none'
 }
 
 function estimateCatHeight(cid) {
@@ -1660,7 +1683,7 @@ function onKeydown(e) {
     sideOpen.value = false
     spaceMenuOpen.value = false
     mobileSpaceOpen.value = false
-    ctxMenu.show = false
+    closeCtxMenu()
   }
 }
 
@@ -1670,13 +1693,15 @@ function onPopstate() {
 }
 
 function onWindowScroll() {
-  if (ctxMenu.show) ctxMenu.show = false
+  if (ctxMenu.show) closeCtxMenu()
 }
 
 onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('popstate', onPopstate)
   window.addEventListener('scroll', onWindowScroll, { passive: true })
+  window.addEventListener('resize', closeCtxMenu)
+  window.addEventListener('blur', closeCtxMenu)
   currentSlug.value = parseSlugFromUrl()
   try {
     const auth = await probeAdmin()
@@ -1705,5 +1730,7 @@ onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('popstate', onPopstate)
   window.removeEventListener('scroll', onWindowScroll)
+  window.removeEventListener('resize', closeCtxMenu)
+  window.removeEventListener('blur', closeCtxMenu)
 })
 </script>
